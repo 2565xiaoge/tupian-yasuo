@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebP 解码示例</title>
+<link rel="stylesheet" href="../../example.css">
+<main>
+  <h1>WebP 解码示例</h1>
+  <p id="status" role="status">正在加载处理模块…</p>
+  <a href="./example.html" hidden>重新加载示例</a>
+  <noscript>请启用 JavaScript 后重新加载。</noscript>
+</main>
+<script type="module">
+  const status = document.querySelector('#status');
+  const main = document.querySelector('main');
+  const controller = new AbortController();
+  const { signal } = controller;
+  async function run() {
+    const { default: init } = await import('./webp_dec.js');
+    const module = await init();
+    if (signal.aborted) return;
+    status.textContent = '正在读取示例图片…';
+    const response = await fetch('../../example.webp', { signal });
+    if (!response.ok) throw Error('读取失败');
+    const imageData = module.decode(await response.arrayBuffer());
+    if (!imageData) throw Error('解码失败');
+    const canvas = document.createElement('canvas');
+    canvas.width = imageData.width;
+    canvas.height = imageData.height;
+    canvas.getContext('2d').putImageData(imageData, 0, 0);
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'WebP 解码结果');
+    if (!signal.aborted) main.append(canvas);
+    return 'WebP 解码完成';
+  }
+  let timer;
+  Promise.race([run(), new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(Error('加载超时'));
+    }, 30000);
+  })]).then(message => { status.textContent = message; }).catch(() => {
+    status.textContent = 'WebP 解码失败，请检查示例资源和浏览器支持后重试。';
+    document.querySelector('a').hidden = false;
+  }).finally(() => clearTimeout(timer));
+</script>
+</html>

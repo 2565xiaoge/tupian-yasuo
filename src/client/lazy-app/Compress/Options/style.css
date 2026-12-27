@@ -1,0 +1,190 @@
+.options-scroller {
+  --horizontal-padding: 15px;
+  min-width: 0;
+  width: 100%;
+  background: var(--paper);
+  overflow: visible;
+  scroll-padding-top: 66px;
+
+  /* At smaller widths, the multi-panel handles the scrolling */
+  @media (min-width: 1024px) and (min-height: 541px) {
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.options-title {
+  background-color: var(--main-theme-color);
+  color: var(--header-text-color);
+  margin: 0;
+  padding: 5px var(--horizontal-padding);
+  font-weight: bold;
+  font-size: 1rem;
+  border-bottom: 1px solid var(--paper);
+  transition: color 150ms ease-out;
+  transition-property: background-color, color;
+
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.options-title h2 { font-size: 1rem; margin: 0; }
+.format-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+  font-weight: 600;
+  button {
+    min-height: 44px;
+    padding: 0 8px;
+    color: var(--focus);
+    background: transparent;
+    font: inherit;
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.format-label button:active { background: var(--line); }
+
+.option-text-first {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.7em;
+  padding: 10px var(--horizontal-padding);
+}
+
+.option-toggle {
+  cursor: pointer;
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  box-sizing: border-box;
+  min-height: 48px;
+  gap: 0.7em;
+  padding: 10px var(--horizontal-padding);
+}
+
+.option-reveal {
+  composes: option-toggle;
+  grid-template-columns: auto 1fr;
+  gap: 1em;
+
+  border-top: 1px solid var(--line);
+
+  transition-property: background-color;
+  transition-duration: 150ms;
+}
+
+.option-reveal:focus-within { background-color: var(--well); }
+@media (hover: hover) {
+  .option-reveal:hover, .format-label button:hover { background-color: var(--well); }
+  .title-button:enabled:hover { background: #0002; }
+}
+
+.option-one-cell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 10px var(--horizontal-padding);
+}
+
+.section-enabler {
+  composes: option-toggle;
+  background: var(--well);
+  padding: 15px var(--horizontal-padding);
+  border-bottom: 1px solid var(--paper);
+}
+
+.options-section {
+  background: var(--paper);
+}
+
+.text-field {
+  background-color: var(--well);
+  color: var(--ink);
+  font: inherit;
+  min-height: 44px;
+  font-size: 1rem;
+  border: 1px solid var(--line);
+  padding: 6px 6px 6px 10px;
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+}
+
+.title-and-buttons {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-columns: max-content;
+  grid-auto-flow: column;
+  display: grid;
+  gap: 2px;
+  align-items: center;
+}
+
+.title-button {
+  composes: unbutton from global;
+  --ring: var(--header-text-color);
+  color: inherit;
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  svg {
+    --size: 20px;
+    display: block;
+    width: var(--size);
+    height: var(--size);
+  }
+}
+
+.copy-over-button {
+  composes: title-button;
+
+  /* Make the filled arrow point towards the other options element */
+  transform: rotate(var(--rotate-copyoverbutton-angle));
+
+  svg {
+    fill: var(--header-text-color);
+  }
+
+  &:focus {
+    outline: var(--header-text-color) solid 2px;
+    outline-offset: 0.25em;
+  }
+}
+
+.save-button,
+.import-button {
+  composes: title-button;
+
+  svg {
+    stroke: var(--header-text-color);
+  }
+
+  &:focus {
+    outline: var(--header-text-color) solid 2px;
+    outline-offset: 0.25em;
+  }
+}
+
+.button-opacity {
+  pointer-events: none;
+  cursor: not-allowed;
+  svg {
+    opacity: 0.5;
+  }
+}
+
+.explanation { padding: 0 16px 12px; color: var(--muted); overflow-wrap: anywhere; }
+.explanation[role=alert] { color: var(--danger); }
+.options-scroller label { overflow-wrap: anywhere; }
+.options-scroller button:focus-visible { outline: 3px solid currentColor; outline-offset: -3px; }

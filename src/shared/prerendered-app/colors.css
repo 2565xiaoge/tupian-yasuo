@@ -1,0 +1,6 @@
+/* Split-view handle colors stay visible over light and dark image backgrounds. */
+html {
+  --pink: #ff75ac;
+  --blue: #8acded;
+  --black: #10211c;
+}

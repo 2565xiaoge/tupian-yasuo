@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebP 编码示例</title>
+<link rel="stylesheet" href="../../example.css">
+<main>
+  <h1>WebP 编码示例</h1>
+  <p id="status" role="status">正在加载处理模块…</p>
+  <a href="./example.html" hidden>重新加载示例</a>
+  <noscript>请启用 JavaScript 后重新加载。</noscript>
+</main>
+<script type="module">
+  const status = document.querySelector('#status');
+  const main = document.querySelector('main');
+  const controller = new AbortController();
+  const { signal } = controller;
+  async function run() {
+    const { default: init } = await import('./webp_enc.js');
+    const module = await init();
+    if (signal.aborted) return;
+    status.textContent = '正在读取示例图片…';
+    const response = await fetch('../../example.png', { signal });
+    if (!response.ok) throw Error('读取失败');
+    const bitmap = await createImageBitmap(await response.blob());
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext('2d');
+    try {
+      ctx.drawImage(bitmap, 0, 0);
+    } finally {
+      bitmap.close();
+    }
+    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const result = module.encode(image.data, image.width, image.height, {
+      quality: 75,
+      target_size: 0,
+      target_PSNR: 0,
+      method: 4,
+      sns_strength: 50,
+      filter_strength: 60,
+      filter_sharpness: 0,
+      filter_type: 1,
+      partitions: 0,
+      segments: 4,
+      pass: 1,
+      show_compressed: 0,
+      preprocessing: 0,
+      autofilter: 0,
+      partition_limit: 0,
+      alpha_compression: 1,
+      alpha_filtering: 1,
+      alpha_quality: 100,
+      lossless: 0,
+      exact: 0,
+      image_hint: 0,
+      emulate_jpeg_size: 0,
+      thread_level: 0,
+      low_memory: 0,
+      near_lossless: 100,
+      use_delta_palette: 0,
+      use_sharp_yuv: 0,
+    });
+    if (!result?.length) throw Error('编码失败');
+    const img = new Image();
+    img.alt = 'WebP 编码结果';
+    const url = URL.createObjectURL(new Blob([result], { type: 'image/webp' }));
+    try {
+      img.src = url;
+      await img.decode();
+      if (!signal.aborted) main.append(img);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+
+    return 'WebP 编码完成' + '，' + result.length + ' 字节';
+  }
+  let timer;
+  Promise.race([run(), new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(Error('加载超时'));
+    }, 30000);
+  })]).then(message => { status.textContent = message; }).catch(() => {
+    status.textContent = 'WebP 编码失败，请检查示例资源和浏览器支持后重试。';
+    document.querySelector('a').hidden = false;
+  }).finally(() => clearTimeout(timer));
+</script>
+</html>

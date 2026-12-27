@@ -1,0 +1,8 @@
+.checkbox { position: relative; display: inline-flex; }
+.real-checkbox {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--focus);
+  cursor: pointer;
+}

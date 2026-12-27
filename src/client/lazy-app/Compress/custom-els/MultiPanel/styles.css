@@ -1,0 +1,11 @@
+.panel-content {
+  min-height: 0;
+  max-height: min(42vh, 460px);
+  overflow: auto;
+  scroll-padding: 64px 0 16px;
+  overscroll-behavior: contain;
+}
+.panel-content[hidden] { display: none; }
+
+.panel-content:not([hidden]) { animation: open-panel 150ms ease-out; }
+@keyframes open-panel { from { opacity: .4; transform: translateY(-3px); } }

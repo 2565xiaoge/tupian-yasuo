@@ -1,0 +1,43 @@
+.select {
+  position: relative;
+  min-width: 0;
+}
+
+.builtin-select {
+  box-sizing: border-box;
+  min-width: 0;
+  background: var(--well);
+  border-radius: 8px;
+  font: inherit;
+  padding: 7px 0;
+  padding-right: 25px;
+  padding-left: 10px;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  border: 1px solid var(--line);
+  min-height: 44px;
+  font-size: 1rem;
+  color: var(--ink);
+  width: 100%;
+}
+
+.arrow {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  fill: var(--ink);
+  width: 14px;
+  line-height: 0;
+  svg { width: 100%; height: 14px; }
+  pointer-events: none;
+}
+
+.large {
+  padding: 10px 35px 10px 10px;
+  background: var(--well);
+
+  & + .arrow {
+    right: 13px;
+  }
+}

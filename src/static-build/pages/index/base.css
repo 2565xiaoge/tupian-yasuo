@@ -1,0 +1,116 @@
+html {
+  color-scheme: light dark;
+  --ground: #e7efe9;
+  --frame: #d8e5dd;
+  --focus-on-color: #fff;
+  --paper: #fff;
+  --well: #f7faf8;
+  --ink: #25332b;
+  --muted: #506159;
+  --line: #cadad0;
+  --control: #748f80;
+  --action: #b62153;
+  --action-hover: #991941;
+  --focus: #126e65;
+  --danger: #aa2743;
+  --warning: #924419;
+  --shadow: 0 3px 14px rgb(31 68 46 / 8%);
+}
+@media (prefers-color-scheme: dark) {
+  html {
+    --ground: #15221e;
+    --frame: #101b17;
+    --paper: #21332c;
+    --well: #192923;
+    --ink: #f0f7f3;
+    --muted: #bdcec4;
+    --line: #455e52;
+    --control: #839f91;
+    --action: #bd275a;
+    --action-hover: #ab1d4f;
+    --focus: #78e1d2;
+    --danger: #ff9fb4;
+    --warning: #ffb68c;
+    --shadow: 0 3px 16px rgb(0 0 0 / 16%);
+  }
+}
+button,
+a,
+img,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: rgba(22, 122, 114, .15);
+}
+
+a,
+button,
+img,
+[inert],
+.inert {
+  user-select: none;
+  -webkit-user-select: none;
+  user-drag: none;
+  -webkit-user-drag: none;
+  touch-callout: none;
+  -webkit-touch-callout: none;
+}
+
+html,
+body {
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  font: 100%/1.5 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  color: var(--ink);
+  overflow: hidden;
+  overscroll-behavior: none;
+  contain: strict;
+  background: var(--ground);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+:global(#app) {
+  position: absolute;
+  left: 0;
+  top: 0;
+  contain: strict;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+button, input, select { font: inherit; }
+button, a[download], select {
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+}
+button:enabled, a[href] { touch-action: manipulation; }
+input[aria-invalid=true] { border-color: var(--danger); }
+button, summary { overflow-wrap: anywhere; }
+button:enabled:active, a[href]:active { filter: brightness(.88); }
+button:disabled { cursor: not-allowed; }
+button:focus-visible, a:focus-visible, summary:focus-visible {
+  outline: 3px solid var(--ring, var(--focus)) !important;
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  button:enabled:hover, a[href]:hover { filter: brightness(.95); }
+  button:enabled:active, a[href]:active { filter: brightness(.85); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (forced-colors: active) {
+  button, a[href], input, select { border: 1px solid ButtonText !important; }
+}

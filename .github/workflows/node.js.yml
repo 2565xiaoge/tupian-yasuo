@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Build preview
+        if: "!(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))"
+        run: npm run build
+      - name: Build release
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+        env:
+          SITE_RELEASE: '1'
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+        run: npm run build:release
+      - run: npm test
+      - uses: actions/upload-artifact@v4
+        if: matrix.os == 'ubuntu-latest'
+        with:
+          name: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && 'build-release' || 'build-preview' }}
+          if-no-files-found: error
+          path: build
+          retention-days: 7
+
+  audit:
+    runs-on: ubuntu-latest
+    # Known findings remain in legacy build tooling; report them without blocking.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm audit --audit-level=high

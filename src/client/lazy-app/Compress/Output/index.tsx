@@ -252,10 +252,12 @@ export default class Output extends Component<Props, State> {
     const leftDraw = this.leftDrawable();
     const rightDraw = this.rightDrawable();
     // Keep both zoom stages aligned, even for a cropped result.
-    const originalImage = source && source.preprocessed;
-    const stage = { width: originalImage?.width, height: originalImage?.height };
+    const originalImage = source?.preprocessed;
+    const stage = originalImage
+      ? { width: originalImage.width, height: originalImage.height }
+      : undefined;
     const bounds = (data?: ImageData) => {
-      if (!originalImage || !data) return stage;
+      if (!originalImage || !data) return undefined;
       const ratio = Math.min(originalImage.width / data.width, originalImage.height / data.height);
       return { width: data.width * ratio, height: data.height * ratio, outline: (1 / scale) + 'px solid #858d89' };
     };
@@ -291,8 +293,8 @@ export default class Output extends Component<Props, State> {
                   class={aliasing ? style.pixelated : ''}
                   role="img" aria-label={mobileView ? '上侧预览' : '左侧预览'}
                   ref={linkRef(this, 'canvasLeft')}
-                  width={leftDraw?.width}
-                  height={leftDraw?.height}
+                  width={leftDraw?.width ?? 0}
+                  height={leftDraw?.height ?? 0}
                   style={bounds(leftDraw)}
                 />
               </div>
@@ -303,8 +305,8 @@ export default class Output extends Component<Props, State> {
                   class={aliasing ? style.pixelated : ''}
                   role="img" aria-label={mobileView ? '下侧预览' : '右侧预览'}
                   ref={linkRef(this, 'canvasRight')}
-                  width={rightDraw?.width}
-                  height={rightDraw?.height}
+                  width={rightDraw?.width ?? 0}
+                  height={rightDraw?.height ?? 0}
                   style={bounds(rightDraw)}
                 />
               </div>

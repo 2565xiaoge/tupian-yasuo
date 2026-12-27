@@ -2,18 +2,29 @@ import * as style from './style.css';
 
 type Choice = 'append' | 'replace' | 'leave' | 'cancel';
 
+interface QueueDialog extends HTMLElement {
+  showModal(): void;
+  close(): void;
+}
+
+function supportsModal(element: HTMLElement): element is QueueDialog {
+  const dialog: Partial<QueueDialog> = element;
+  return typeof dialog.showModal === 'function' && typeof dialog.close === 'function';
+}
+
 /** Use a modal so keyboard navigation stays in the decision while work continues. */
 export function chooseQueueAction(count: number, incoming = 0): Promise<Choice> {
   const title = incoming ? '如何处理新拖入的 ' + incoming + ' 张图片？' : '离开批量压缩？';
   const message = '当前队列有 ' + count + ' 张图片。' +
     (incoming ? '替换会清除现有队列、压缩结果和 ZIP。' : '离开会停止处理，未下载的结果和 ZIP 将丢失。');
-  const dialog = document.createElement('dialog') as HTMLDialogElement;
-  if (!dialog.showModal) {
+  const element = document.createElement('dialog');
+  if (!supportsModal(element)) {
     if (incoming && confirm('将新图片追加到当前队列？取消后可选择替换。'))
       return Promise.resolve('append');
     return Promise.resolve(confirm(message + (incoming ? '确定替换？' : '确定离开？'))
       ? incoming ? 'replace' : 'leave' : 'cancel');
   }
+  const dialog: QueueDialog = element;
   dialog.className = style.decision;
   const heading = document.createElement('h2');
   heading.id = 'queue-question';
